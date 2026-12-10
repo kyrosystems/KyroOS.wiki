@@ -1,0 +1,7 @@
+[Home](https://github.com/kyrosystems/KyroOS/wiki/Home) · [English](https://github.com/kyrosystems/KyroOS/wiki/EN-security) · [Source](https://github.com/kyrosystems/KyroOS/blob/dev/docs_ru/security.md)
+
+# Границы безопасности
+
+Используй отдельную ВМ без общих каталогов, физических дисков, секретов и проброса входящих портов. У обеих live-учётных записей пустой пароль. По умолчанию работай под `user`. Root может загружать произвольный нативный код через `/dev/lkm` и изменять системные файлы. Модель учётных данных, контроль доступа по пути и изоляция неполны.
+
+Реализация SHA-256 исправлена. Старые тестовые хеши паролей могут оказаться несовместимыми, поэтому пересоздай их. Контрольная сумма подтверждает целостность только при доверии к эталону. См. [KPM](https://github.com/kyrosystems/KyroOS/wiki/RU-kpm) и [TLS](https://github.com/kyrosystems/KyroOS/wiki/RU-tls-https-status). Не загружай модули из недоверенного источника даже при совпадении хеша.

@@ -1,0 +1,59 @@
+# KyroOS 26.11.14 Carbon
+
+[English manual](https://github.com/kyrosystems/KyroOS/wiki/EN-Handbook) · [Документация на русском](https://github.com/kyrosystems/KyroOS/wiki/RU-Handbook) · [ABI reference](https://github.com/kyrosystems/KyroOS/wiki/ABI) · [POSIX coverage](https://github.com/kyrosystems/KyroOS/wiki/POSIX)
+
+KyroOS is an experimental x86-64 operating system with a freestanding C kernel, a small C library and a Limine live image. The default login opens a text shell. The live root lives in RAM and loses changes at reboot. Use a disposable VM and keep real disks detached.
+
+[GitHub Wiki](https://github.com/kyrosystems/KyroOS/wiki) · [Первый запуск](https://github.com/kyrosystems/KyroOS/wiki/RU-first-session) · [First session](https://github.com/kyrosystems/KyroOS/wiki/EN-first-session) · [Porting software](https://github.com/kyrosystems/KyroOS/wiki/EN-porting-applications) · [Stable registry](https://github.com/kyrosystems/kpm-stable) · [TODO](https://github.com/kyrosystems/KyroOS/wiki/TODO)
+
+## Build and boot
+
+Use GNU Make, GCC for x86-64, GNU ld, NASM, Python 3, xorriso and QEMU with SDL. The repository includes Limine. Run these commands from the repository root.
+
+```sh
+python3 tests/test_abi.py
+python3 tools/kpm_repo.py
+make -j4 all
+make run
+```
+
+`make run` uses the ISO named by [version.h](https://github.com/kyrosystems/KyroOS/blob/dev/src/include/version.h). Sign in as `user` for everyday tests or `root` for package and module management. These live accounts have no password. Never expose the guest as a trusted service.
+
+## In the guest
+
+```sh
+posixcheck
+bash /etc/shellcheck.sh demo
+ifconfig
+gears
+```
+
+Press Q or Esc to close the animated gears. The renderer is [KyroOS libGL](https://github.com/kyrosystems/KyroOS/blob/dev/userspace/lib/libgl/gl.c). The `bash` command runs the [supported script subset](https://github.com/kyrosystems/KyroOS/wiki/EN-shell). Mesa GLU projection utilities are ported. GNU Bash, Mesa Gallium and hardware Vulkan remain open. Native applications present through the KyroVK CPU queue.
+
+For a root session, try [KPM](https://github.com/kyrosystems/KyroOS/wiki/EN-kpm) and a [loadable module](https://github.com/kyrosystems/KyroOS/wiki/EN-lkm).
+
+```sh
+kpm search demo
+kpm install kyro-demo
+kyro-demo local
+kpm verify kyro-demo
+kpm remove kyro-demo
+insmod pci_info
+lsmod
+rmmod pci_info
+```
+
+## Test from the host
+
+```sh
+python3 tests/run_qemu_tests.py
+python3 tests/console_smoke.py --user user
+python3 tests/console_smoke.py --network
+```
+
+The last command serves a small fixture on the host loopback interface. It checks a pinned catalog entry, rejects a corrupt download and runs the verified replacement. See [test details](https://github.com/kyrosystems/KyroOS/wiki/EN-testing) and [current limitations](https://github.com/kyrosystems/KyroOS/wiki/EN-limitations). For older images see [releases](https://github.com/kyrosystems/KyroOS/releases). The [BSD 3-Clause license](https://github.com/kyrosystems/KyroOS/blob/dev/LICENSE) covers this project.
+
+
+## Wiki
+
+[Wiki home](https://github.com/kyrosystems/KyroOS/wiki/Home) links to the bilingual manuals. Run `python3 tools/build_wiki.py` to export a standalone GitHub Wiki checkout under `build/wiki`. The command only writes local Markdown and checks internal links.

@@ -1,0 +1,16 @@
+[Home](https://github.com/kyrosystems/KyroOS/wiki/Home) · [English](https://github.com/kyrosystems/KyroOS/wiki/EN-build) · [Source](https://github.com/kyrosystems/KyroOS/blob/dev/docs_ru/build.md)
+
+# Сборка live-образа
+
+Команды выполняются из корня проекта в Linux. Нужны GNU Make, GCC, GNU binutils для x86-64, NASM, xorriso, Python 3 и QEMU для x86-64 с SDL. По умолчанию ядро собирает `x86_64-linux-gnu-gcc`. На машине x86-64 с обычным GCC передай `TOOLCHAIN_PREFIX=`. Приложения собирает системный GCC.
+
+```sh
+python3 tools/kpm_repo.py
+python3 tests/test_abi.py
+make -j4 all
+make run
+```
+
+Ядро попадёт в `build/kernel/kyroos.elf`, программы в `build/isodir/bin`. Сборка обходит Makefile в `modules/*` и добавляет [каталог манифестов](https://github.com/kyrosystems/KyroOS/wiki/RU-kpm). Если файла нет в гостевой ОС, проверь `build/isodir/boot/limine/limine.conf`. В корень в памяти попадают только перечисленные модули.
+
+`make all` увеличивает номер сборки в [version.h](https://github.com/kyrosystems/KyroOS/blob/dev/src/include/version.h) и записывает `etc/os-version`. Команда `make KEEP_BUILD=1 all` перезаписывает образ с текущим номером. Сначала останови ВМ, использующую этот образ. `make run` сразу запускает готовый ISO с E1000, SDL и выводом в последовательный порт. Для проверки без окна см. [тесты](https://github.com/kyrosystems/KyroOS/wiki/RU-testing).

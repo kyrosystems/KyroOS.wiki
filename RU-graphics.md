@@ -1,0 +1,31 @@
+[Home](https://github.com/kyrosystems/KyroOS/wiki/Home) · [English](https://github.com/kyrosystems/KyroOS/wiki/EN-graphics) · [Source](https://github.com/kyrosystems/KyroOS/blob/dev/docs_ru/graphics.md)
+
+# Графика и gears
+
+Запусти `gears` из консоли. На тёмном фоне должны вращаться красная, зелёная и синяя шестерни. Сверху видны частота кадров и время между кадрами. Q или Esc возвращает в оболочку. Большая шестерня имеет 20 зубьев, две малые по 10. Малые вращаются в обратном направлении с удвоенной скоростью. Угол зависит от таймера, поэтому скорость вращения не привязана к числу кадров.
+
+[Пример](https://github.com/kyrosystems/KyroOS/blob/dev/userspace/gears/main.c) использует [собственную библиотеку GL](https://github.com/kyrosystems/KyroOS/blob/dev/userspace/lib/libgl/gl.c) и [программную растеризацию на CPU](https://github.com/kyrosystems/KyroOS/blob/dev/userspace/lib/libgl/rasterizer.c). Реализована часть функций классического GL. Перенесены функции проекции Mesa GLU. Аппаратное ускорение и соответствие стандартам OpenGL и Vulkan не подтверждены. ISO загружает текстовую сессию.
+
+При пустом экране проверь в последовательном порту ошибки доступа к видеобуферу и выделения буфера глубины. Затем [сравни два снимка](https://github.com/kyrosystems/KyroOS/wiki/RU-testing). Тест в QEMU проверяет также выход из программы.
+
+## Как кадр попадает на экран
+
+После `gfx_init()` приложение получает буфер окна или кадровый буфер дисплея. `gfx_flip()` и `glSwapBuffers()` выводят его через очередь KyroVK и `vkQueuePresentKHR`. В оконном режиме драйвер передаёт изображение композитору через `DISPLAY_PRESENT`. В полноэкранном режиме он копирует его в отображённую видеопамять. Загрузочный экран, аварийная консоль и код ядра, работающий с framebuffer напрямую, используют отдельный путь.
+
+В KyroVK одна программная очередь и одна поверхность на процесс. Приложение `vkcube` создаёт цепочку показа и подаёт треугольники через расширение `vkRasterizeTriangle`. Грани GL с однородным цветом используют тот же алгоритм, градиенты обрабатывает код GL. Цвет хранится с шагом строки в байтах, глубина плотно упакована по ширине. Очистка и копирование выполняются блоками по 64 байта с обработкой остатка.
+
+`gpuinfo` выводит сведения PCI, размер доступного окна BAR и программный рендерер. Размер окна не показывает полную физическую память видеокарты. KyroVK выполняется на CPU. Полноценный драйвер Vulkan, SPIR-V, аппаратные очереди и интеграция Mesa остаются в работе.
+
+## Как измерять производительность
+
+Запусти `python3 tests/console_smoke.py --bench --iso ИМЯ.iso`. Тест проводит 24 кадра без ограничения частоты. Поле `fps_x100` делится на 100. Повторяй тест при одинаковом разрешении, модели VGA, ускорителе и нагрузке хоста. В QEMU при 1280×800 сборка 1843 показала 2,42 и 2,47 кадра/с, сборка 1844 показала 8,72 и 8,48. Это измерение одной сцены в эмуляторе. Для проверки правильности повтори тест без `--bench` и сравни снимки обеих программ.
+
+## Перенесённая часть Mesa GLU
+
+В [glu.c](https://github.com/kyrosystems/KyroOS/blob/dev/userspace/lib/libgl/glu.c) используется код проекций Mesa GLU 9.0.3. Лицензия и хеш архива указаны в [уведомлениях](https://github.com/kyrosystems/KyroOS/wiki/Notices). Доступны `gluPerspective`, `gluLookAt`, `gluOrtho2D`, `gluProject`, `gluUnProject`, `gluUnProject4` и `gluPickMatrix`. Команда `gears --check` проверяет проекцию, обратное преобразование и отказ на вырожденной матрице. Утилиты GLU работают с нативной GL. Gallium, Zink и Lavapipe пока не портированы.
+
+## Снимки из QEMU
+
+![gears](https://raw.githubusercontent.com/kyrosystems/KyroOS/dev/docs_assets/gears.png)
+
+![vkcube](https://raw.githubusercontent.com/kyrosystems/KyroOS/dev/docs_assets/vkcube.png)

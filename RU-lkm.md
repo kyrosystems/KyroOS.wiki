@@ -1,0 +1,15 @@
+[Home](https://github.com/kyrosystems/KyroOS/wiki/Home) · [English](https://github.com/kyrosystems/KyroOS/wiki/EN-lkm) · [Source](https://github.com/kyrosystems/KyroOS/blob/dev/docs_ru/lkm.md)
+
+# Сборка и подключение модуля
+
+За основу возьми [pci_info.c](https://github.com/kyrosystems/KyroOS/blob/dev/modules/pci_info/pci_info.c) и [Makefile](https://github.com/kyrosystems/KyroOS/blob/dev/modules/pci_info/Makefile). Создай `modules/my_driver/` и замени имена в правиле сборки. Результат должен быть перемещаемым объектом ELF x86-64 `my_driver.ko`. Объяви функцию инициализации через `LKM_INIT(fn)` и функцию освобождения через `LKM_EXIT(fn)`. При успехе инициализация возвращает ноль. Список доступных символов находится в [lkm.c](https://github.com/kyrosystems/KyroOS/blob/dev/src/kernel/lkm.c). Проверь импорты командой `nm -u modules/my_driver/my_driver.ko`.
+
+Общая сборка находит Makefile модулей. Для отдельной установки опиши в [KPM](https://github.com/kyrosystems/KyroOS/wiki/RU-kpm) пакет типа `module`. Файл появится в `/lib/modules`. Загрузить его может root. Для проверки запусти пример, который только читает список PCI.
+
+```sh
+insmod pci_info
+lsmod
+rmmod pci_info
+```
+
+В последовательном порту появятся идентификаторы устройств и `pci_info: detached`. `pci_visit_devices` вызывает обработчик синхронно. До выгрузки освободи ресурсы и отмени все регистрации обработчиков. Загрузчик проверяет границы ELF, символы и поддерживаемые релокации. Нет проверки подписей, совместимости с драйверами Linux и безопасной принудительной выгрузки. Модуль получает полные права ядра.

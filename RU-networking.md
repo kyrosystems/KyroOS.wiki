@@ -1,0 +1,9 @@
+[Home](https://github.com/kyrosystems/KyroOS/wiki/Home) · [English](https://github.com/kyrosystems/KyroOS/wiki/EN-networking) · [Source](https://github.com/kyrosystems/KyroOS/blob/dev/docs_ru/networking.md)
+
+# IPv4 в QEMU
+
+`make run` подключает E1000 и пользовательскую сеть QEMU. Дождись `DHCP: BOUND!` в последовательном порту и выполни `ifconfig` в гостевой ОС. В стандартной сети QEMU адрес 10.0.2.2 ведёт к службам хоста. Адрес 127.0.0.1 ведёт в саму гостевую систему. Для [HTTP-теста](https://github.com/kyrosystems/KyroOS/wiki/RU-testing) проброс входящих портов не нужен.
+
+`posixcheck` проверяет прослушивание, подключение, приём и обмен по TCP, а также UDP через loopback. В текущем ABI IPv4-адрес хранится в порядке байтов хоста (`0x7f000001` для loopback), порт передавай в сетевом порядке через `htons`. Очередь UDP на сокет вмещает до 16 датаграмм размером до 4096 байт каждая. Короткое чтение отбрасывает хвост датаграммы.
+
+Если нет аренды DHCP, проверь модель сетевой карты и [сетевой код ядра](https://github.com/kyrosystems/KyroOS/blob/dev/src/kernel/net.c). Если loopback работает, а загрузка по IP нет, проверь адрес и слушающий порт хоста. Тесты с числовыми адресами не проверяют внешний DNS. Остались IPv6, восстановление TCP при потерях и полузакрытие соединения. Перед загрузкой пакетов изучи [ограничения TLS](https://github.com/kyrosystems/KyroOS/wiki/RU-tls-https-status).

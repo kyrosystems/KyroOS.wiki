@@ -1,0 +1,13 @@
+[Home](https://github.com/kyrosystems/KyroOS/wiki/Home) · [English](https://github.com/kyrosystems/KyroOS/wiki/EN-installer) · [Source](https://github.com/kyrosystems/KyroOS/blob/dev/docs_ru/installer.md)
+
+# Установка на диск
+
+**Установщик перезаписывает разметку и данные.** Используй отдельную ВМ с пустым диском от 48 МиБ. Отключи физические диски. Для обычной работы достаточно [live-образа](https://github.com/kyrosystems/KyroOS/wiki/RU-build).
+
+Под root выполни `installer`. Если видно несколько дисков, укажи цель явно, например `installer --device /dev/sda`. Сверь устройство и размер перед подтверждением. Параметр `--yes` пропускает оба вопроса. В тесте он используется только для нового временного файла.
+
+[Установщик](https://github.com/kyrosystems/KyroOS/blob/dev/userspace/installer/main.c) записывает MBR, Limine, загрузочный раздел FAT32 и форматирует второй раздел KyroFS. Он включает в загрузочную конфигурацию программы, манифесты KPM, скрипт проверки и модули. После загрузки корень всё ещё находится в ОЗУ. Сохранность изменений пользователя и пакетов между запусками не обеспечена. В установленном образе используются root и kyro с тестовыми параметрами входа.
+
+## Проверка
+
+На хосте запусти `python3 tests/console_smoke.py --installer`. Тест создаёт пустой IDE-диск на 128 МиБ, проверяет MBR, отключает ISO, запускает новую ВМ и выполняет проверки приложений с диска. Для UEFI добавь `--uefi-code "$OVMF_CODE" --uefi-vars "$OVMF_VARS"`. Используй парные файлы OVMF. Журналы находятся в каталогах `install` и `cold` внутри `build/test/console/std` или `std-uefi`. Обе конфигурации проверены в QEMU на сборке 1842.

@@ -1,0 +1,1 @@
+[KyroOS](https://github.com/kyrosystems/KyroOS/wiki/Home) · [dev](https://github.com/kyrosystems/KyroOS/tree/dev) · [KPM](https://github.com/kyrosystems/kpm-stable) · [Issues](https://github.com/kyrosystems/KyroOS/issues) · [Лицензии / Notices](https://github.com/kyrosystems/KyroOS/wiki/Notices)

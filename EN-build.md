@@ -1,0 +1,16 @@
+[Home](https://github.com/kyrosystems/KyroOS/wiki/Home) · [Русский](https://github.com/kyrosystems/KyroOS/wiki/RU-build) · [Source](https://github.com/kyrosystems/KyroOS/blob/dev/docs_en/build.md)
+
+# Build a live image
+
+Run from the root of a Linux checkout. Install GNU Make, GCC, x86-64 GNU binutils, NASM, xorriso, Python 3 and QEMU for x86-64 with SDL. The kernel defaults to `x86_64-linux-gnu-gcc`. On an x86-64 host with GCC available as `gcc`, pass `TOOLCHAIN_PREFIX=`. Userspace uses native GCC.
+
+```sh
+python3 tools/kpm_repo.py
+python3 tests/test_abi.py
+make -j4 all
+make run
+```
+
+The build links the kernel into `build/kernel/kyroos.elf`, places programs in `build/isodir/bin`, builds the Makefiles in `modules/*` and stages the [manifest catalog](https://github.com/kyrosystems/KyroOS/wiki/EN-kpm). Check `build/isodir/boot/limine/limine.conf` if a file is missing from the guest. Only listed modules get imported into the RAM root.
+
+`make all` increments the build number in [version.h](https://github.com/kyrosystems/KyroOS/blob/dev/src/include/version.h) and writes `etc/os-version`. `make KEEP_BUILD=1 all` reuses that number and replaces the same ISO. Stop any VM using that image first. `make run` launches an existing ISO with E1000 networking, SDL and serial output. It skips compilation. See [headless tests](https://github.com/kyrosystems/KyroOS/wiki/EN-testing).
