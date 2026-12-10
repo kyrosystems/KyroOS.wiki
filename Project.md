@@ -28,7 +28,9 @@ ifconfig
 gears
 ```
 
-Press Q or Esc to close the animated gears. The renderer is [KyroOS libGL](https://github.com/kyrosystems/KyroOS/blob/dev/userspace/lib/libgl/gl.c). The `bash` command runs the [supported script subset](https://github.com/kyrosystems/KyroOS/wiki/EN-shell). Mesa GLU projection utilities are ported. GNU Bash, Mesa Gallium and hardware Vulkan remain open. Native applications present through the KyroVK CPU queue.
+Press Q or Esc to close the animated gears. The renderer is [KyroOS libGL](https://github.com/kyrosystems/KyroOS/blob/dev/userspace/lib/libgl/gl.c). The `bash` command runs the [supported script subset](https://github.com/kyrosystems/KyroOS/wiki/EN-shell). Mesa GLU projection utilities are ported. [KyroVK](https://github.com/kyrosystems/KyroOS/wiki/EN-graphics) can render on a physical Vulkan GPU through QEMU on Linux. Use `make run-gpu` to require acceleration or `make run-cpu` to run without the host renderer. Check `gpuinfo` and `gears --long` in the guest. The latter reports completed GPU frames. Native PCI GPU drivers, full Vulkan, GNU Bash and Mesa Gallium remain open.
+
+The live and installed systems include a pinned [kpm-stable](https://github.com/kyrosystems/KyroOS/wiki/EN-registry) snapshot. Search offline with `kpm search`. Root can install `kyro-script-demo` as soon as networking is available, before any manual update.
 
 For a root session, try [KPM](https://github.com/kyrosystems/KyroOS/wiki/EN-kpm) and a [loadable module](https://github.com/kyrosystems/KyroOS/wiki/EN-lkm).
 

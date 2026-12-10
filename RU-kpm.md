@@ -2,6 +2,8 @@
 
 # Каталог манифестов KPM
 
+Начиная со сборки 1849, в стандартный ISO и установленную систему входит проверенный снимок [kpm-stable](https://github.com/kyrosystems/kpm-stable). Сразу после входа выполни `kpm search` или `kpm show kyro-script-demo` без сети. Для `kpm install kyro-script-demo` нужна сеть и права root. Предварительный `kpm update` не требуется. Локальный `kyro-demo` доступен и без сети.
+
 В центральном каталоге хранится один файл `ID.kpm` на пакет. Сами программы размещаются отдельно, например в релизах разработчика. [Пример](https://github.com/kyrosystems/KyroOS/blob/dev/packages/manifests/kyro-demo.kpm) ссылается на скрипт из ISO и работает без сети. Выполни под root.
 
 ```sh

@@ -13,4 +13,6 @@ make run
 
 The build links the kernel into `build/kernel/kyroos.elf`, places programs in `build/isodir/bin`, builds the Makefiles in `modules/*` and stages the [manifest catalog](https://github.com/kyrosystems/KyroOS/wiki/EN-kpm). Check `build/isodir/boot/limine/limine.conf` if a file is missing from the guest. Only listed modules get imported into the RAM root.
 
-`make all` increments the build number in [version.h](https://github.com/kyrosystems/KyroOS/blob/dev/src/include/version.h) and writes `etc/os-version`. `make KEEP_BUILD=1 all` reuses that number and replaces the same ISO. Stop any VM using that image first. `make run` launches an existing ISO with E1000 networking, SDL and serial output. It skips compilation. See [headless tests](https://github.com/kyrosystems/KyroOS/wiki/EN-testing).
+`make all` increments the build number in [version.h](https://github.com/kyrosystems/KyroOS/blob/dev/src/include/version.h) and writes `etc/os-version`. `make KEEP_BUILD=1 all` reuses that number and replaces the same ISO. Stop any VM using that image first. `make run` launches an existing ISO with E1000 networking, SDL and serial output. See [headless tests](https://github.com/kyrosystems/KyroOS/wiki/EN-testing).
+
+Use `make run-gpu` for [accelerated graphics](https://github.com/kyrosystems/KyroOS/wiki/EN-graphics). The default `make run` builds the host renderer on demand and falls back to CPU rendering when unavailable. Use `make run-cpu` to skip the renderer.
