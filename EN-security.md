@@ -2,7 +2,7 @@
 
 # Passwords and permissions
 
-Use a disposable VM without private files, incoming port forwards or host disks. The live `user` and `root` accounts have empty passwords. After normal [installation](https://github.com/kyrosystems/KyroOS/wiki/EN-installer), use `kyro` for routine work. Root can overwrite disks and load arbitrary code via `/dev/lkm`.
+Use a disposable VM without private files, incoming port forwards or host disks. The live `user` and `root` accounts have empty passwords. After normal [installation](https://github.com/kyrosystems/KyroOS/wiki/EN-installer), use the selected account (default `kyro`) for routine work. Root can overwrite disks and load arbitrary code via `/dev/lkm`.
 
 ## Managing accounts
 
