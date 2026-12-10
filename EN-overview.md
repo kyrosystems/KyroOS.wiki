@@ -2,7 +2,7 @@
 
 # KyroOS: Technical Specification
 
-Start with the [live build](https://github.com/kyrosystems/KyroOS/wiki/EN-build), [console login and tests](https://github.com/kyrosystems/KyroOS/wiki/EN-testing) and [current feature limits](https://github.com/kyrosystems/KyroOS/wiki/EN-limitations). The default session uses `/bin/sh`. Packages are installed into a temporary RAM filesystem.
+Start with the [live build](https://github.com/kyrosystems/KyroOS/wiki/EN-build), [console login and tests](https://github.com/kyrosystems/KyroOS/wiki/EN-testing) and [current feature limits](https://github.com/kyrosystems/KyroOS/wiki/EN-limitations). The default session uses `/bin/sh`. The live system is volatile. A [KyroFS v3 installation](https://github.com/kyrosystems/KyroOS/wiki/EN-installer) keeps files and packages on disk.
 
 ## 1. Introduction
 

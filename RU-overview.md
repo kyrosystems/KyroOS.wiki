@@ -2,7 +2,7 @@
 
 # KyroOS: Техническая спецификация
 
-Начни со [сборки live-образа](https://github.com/kyrosystems/KyroOS/wiki/RU-build), [входа и тестов](https://github.com/kyrosystems/KyroOS/wiki/RU-testing) и [ограничений](https://github.com/kyrosystems/KyroOS/wiki/RU-limitations). Сессия по умолчанию запускает `/bin/sh`. Установленные пакеты находятся во временной файловой системе в ОЗУ.
+Начни со [сборки live-образа](https://github.com/kyrosystems/KyroOS/wiki/RU-build), [входа и тестов](https://github.com/kyrosystems/KyroOS/wiki/RU-testing) и [ограничений](https://github.com/kyrosystems/KyroOS/wiki/RU-limitations). Сессия по умолчанию запускает `/bin/sh`. В live-системе изменения временные. [Установка KyroFS v3](https://github.com/kyrosystems/KyroOS/wiki/RU-installer) сохраняет пакеты и файлы на диске.
 
 ## 1. Введение
 

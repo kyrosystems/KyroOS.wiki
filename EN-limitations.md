@@ -4,12 +4,12 @@
 
 | Area | Tested or available | Still needed |
 |---|---|---|
-| Boot | QEMU x86-64, Limine, text login | Physical hardware, persistent root and additional disk controllers |
+| Boot | QEMU x86-64, Limine, [KyroFS v3 on IDE](https://github.com/kyrosystems/KyroOS/wiki/EN-installer) | Power-loss tests, AHCI, VirtIO Block and hardware |
 | Processes | Selected [POSIX interfaces](https://github.com/kyrosystems/KyroOS/wiki/POSIX) | Signal delivery, job control, shared mappings, pthreads, complete libc |
-| Scripts | [Native script subset](https://github.com/kyrosystems/KyroOS/wiki/EN-shell) | GNU Bash, substitutions, arrays and general shell grammar |
-| Graphics | [Software gears](https://github.com/kyrosystems/KyroOS/wiki/EN-graphics) | Gallium, accelerated drivers and API conformance testing |
-| Networking | [IPv4 tests](https://github.com/kyrosystems/KyroOS/wiki/EN-networking) | IPv6, loss recovery, trusted certificates and lossy networks |
-| Packages | [Manifest and one payload](https://github.com/kyrosystems/KyroOS/wiki/EN-kpm) | Dependencies, signed releases, persistent state and concurrent operations |
-| Modules | [Native examples](https://github.com/kyrosystems/KyroOS/wiki/EN-lkm) | Stable driver ABI, robust removal and trust policy |
+| Scripts | [Nested substitutions, pipelines and arguments](https://github.com/kyrosystems/KyroOS/wiki/EN-shell) | GNU Bash, functions, arrays and general grammar |
+| Graphics | [Software output and host Vulkan](https://github.com/kyrosystems/KyroOS/wiki/EN-graphics) | Gallium, native GPU drivers and API conformance |
+| Networking | [IPv4 and local IPv6 UDP](https://github.com/kyrosystems/KyroOS/wiki/EN-networking) | External IPv6, TCP loss handling and trusted certificates |
+| Packages | [Dependencies and error rollback](https://github.com/kyrosystems/KyroOS/wiki/EN-kpm) | Signatures, version constraints and crash recovery |
+| Modules | [ABI v1 and busy unload checks](https://github.com/kyrosystems/KyroOS/wiki/EN-lkm) | Signing, automatic IRQ, DMA and open device tracking |
 
 Run [the checks](https://github.com/kyrosystems/KyroOS/wiki/EN-testing) after changing any of these paths. A smaller ISO measures the artifact size only. Compare boot time, CPU use and memory independently.
