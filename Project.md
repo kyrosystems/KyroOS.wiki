@@ -6,11 +6,11 @@ KyroOS is an experimental x86-64 operating system with a freestanding C kernel, 
 
 [GitHub Wiki](https://github.com/kyrosystems/KyroOS/wiki) · [Первый запуск](https://github.com/kyrosystems/KyroOS/wiki/RU-first-session) · [First session](https://github.com/kyrosystems/KyroOS/wiki/EN-first-session) · [Porting software](https://github.com/kyrosystems/KyroOS/wiki/EN-porting-applications) · [Stable registry](https://github.com/kyrosystems/kpm-stable) · [TODO](https://github.com/kyrosystems/KyroOS/wiki/TODO)
 
-## Carbon build 1858
+## Carbon build 1859
 
 - [Installation](https://github.com/kyrosystems/KyroOS/wiki/EN-installer) checks FAT capacity and names before disk writes. Use `--user NAME` to choose the first ordinary account.
 - [POSIX coverage](https://github.com/kyrosystems/KyroOS/wiki/POSIX) includes directory streams, eight directory-relative operations and UTC conversion. The [shell](https://github.com/kyrosystems/KyroOS/wiki/EN-shell) supports function-local variables, positional arguments and `return`.
-- [Networking](https://github.com/kyrosystems/KyroOS/wiki/EN-networking) covers IPv4 and link-local IPv6 UDP. [HTTPS](https://github.com/kyrosystems/KyroOS/wiki/EN-tls-https-status) verifies X.509 and TLS 1.3 signatures with a limited trust store. The default roots are ISRG X1 and X2.
+- [Networking](https://github.com/kyrosystems/KyroOS/wiki/EN-networking) covers IPv4 and link-local IPv6 UDP. [HTTPS](https://github.com/kyrosystems/KyroOS/wiki/EN-tls-https-status) verifies X.509 and TLS 1.3 signatures with a limited trust store. The image trusts ISRG Root X1, ISRG Root X2 and Sectigo Public Server Authentication Root E46.
 - [KPM](https://github.com/kyrosystems/KyroOS/wiki/EN-kpm) replaces the network catalog in one rename. Refreshing a source retires its omitted IDs without removing installed software. The default stable snapshot includes the native [gunzip port](https://github.com/kyrosystems/KyroOS/blob/dev/ports/gunzip/README.md). Run `kpm install gunzip` as root after DHCP.
 
 ## Build and boot
