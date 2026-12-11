@@ -79,10 +79,22 @@ KyroOS GL принимает отдельные линии, треугольни
 
 ## Перенесённая часть Mesa GLU
 
-В [glu.c](https://github.com/kyrosystems/KyroOS/blob/dev/userspace/lib/libgl/glu.c) используется код проекций Mesa GLU 9.0.3. Лицензия и хеш архива указаны в [уведомлениях](https://github.com/kyrosystems/KyroOS/wiki/Notices). Доступны `gluPerspective`, `gluLookAt`, `gluOrtho2D`, `gluProject`, `gluUnProject`, `gluUnProject4` и `gluPickMatrix`. Команда `gears --check` проверяет проекцию, обратное преобразование и отказ на вырожденной матрице. Утилиты GLU работают с нативной GL. Gallium, Zink и Lavapipe пока не портированы.
+В [glu.c](https://github.com/kyrosystems/KyroOS/blob/dev/userspace/lib/libgl/glu.c) используется код проекций Mesa GLU 9.0.3. Лицензия и хеш архива указаны в [уведомлениях](https://github.com/kyrosystems/KyroOS/wiki/Notices). Доступны `gluPerspective`, `gluLookAt`, `gluOrtho2D`, `gluProject`, `gluUnProject`, `gluUnProject4` и `gluPickMatrix`. Команда `gears --check` проверяет проекцию, обратное преобразование и отказ на вырожденной матрице. Утилиты GLU работают с нативной GL. Для softpipe см. следующий раздел. Порты Zink и Lavapipe остаются в плане.
 
 ## Снимки из QEMU
 
 ![gears](https://raw.githubusercontent.com/kyrosystems/KyroOS/dev/docs_assets/gears.png)
 
 ![vkcube](https://raw.githubusercontent.com/kyrosystems/KyroOS/dev/docs_assets/vkcube.png)
+
+## Mesa Gallium softpipe
+
+После входа выполни `galliumcheck`. Тест запускает вершинный и фрагментный шейдеры TGSI, рисует треугольник в буфере 64×64, читает цвет фона и интерполированный цвет в центре. Для вывода шестерёнок через softpipe запусти `gears --gallium`. Клавиша Q или Escape вернёт тебя в оболочку. Команда `gears --gallium --bench` отрисует 24 кадра. Счётчик `gpu_frames=0` соответствует программной растеризации.
+
+В стандартный образ входит программный драйвер из Mesa 10.6.9. KyroOS предоставляет интерфейс команд GL, поверхность окна и вывод кадра. Обычная команда `gears` сохраняет ускорение через Vulkan хоста, если оно доступно. Команды для повторной сборки из кэша, снимков экрана и проверки в QEMU приведены в [руководстве по порту](https://github.com/kyrosystems/KyroOS/blob/dev/ports/mesa/README.md).
+
+## Нативное ускорение консоли ATI
+
+Ядро управляет блоком 2D через регистры Radeon RV100 QY (`1002:5159`) и Rage 128 Pro PF (`1002:5046`). В линейном 32-битном видеорежиме, выбранном загрузчиком, блок заливает экран и копирует строки в видеопамяти при прокрутке текста. При загрузке драйвер проверяет заливку и копирование на двух пикселях, читает результат и восстанавливает их значения. При успехе в последовательном журнале появляется `native 2D fill and copy verified on scanout`.
+
+Для запуска выполни `qemu-system-x86_64 -m 256M -cdrom ИМЯ.iso -vga none -device ati-vga,model=rv100 -serial stdio`. Для второй модели укажи `model=rage128p`. Команда `python3 tests/test_ati2d.py --iso ИМЯ.iso --kvm` загрузит обе модели и сравнит области экрана после очистки и прокрутки с программным выводом третьей ВМ. Проверка на физических платах остаётся открытой. На RX 480 для 3D используется RADV хоста через KyroVK. [Исходники драйвера](https://github.com/kyrosystems/KyroOS/blob/dev/src/kernel/ati2d.c) · [Модель регистров в QEMU](https://github.com/qemu/qemu/blob/master/hw/display/ati.c)

@@ -79,10 +79,22 @@ The median guest FPS fell from 258.06 to 247.42 in this sample. Other guest test
 
 ## Mesa GLU projection utilities
 
-[glu.c](https://github.com/kyrosystems/KyroOS/blob/dev/userspace/lib/libgl/glu.c) uses the Mesa GLU 9.0.3 projection code. See [source notices](https://github.com/kyrosystems/KyroOS/wiki/Notices) for the license and archive digest. The port provides `gluPerspective`, `gluLookAt`, `gluOrtho2D`, `gluProject`, `gluUnProject`, `gluUnProject4` and `gluPickMatrix`. Run `gears --check` to test projection, unprojection and singular matrix rejection. GLU uses the native GL implementation. Gallium, Zink and Lavapipe are still pending.
+[glu.c](https://github.com/kyrosystems/KyroOS/blob/dev/userspace/lib/libgl/glu.c) uses the Mesa GLU 9.0.3 projection code. See [source notices](https://github.com/kyrosystems/KyroOS/wiki/Notices) for the license and archive digest. The port provides `gluPerspective`, `gluLookAt`, `gluOrtho2D`, `gluProject`, `gluUnProject`, `gluUnProject4` and `gluPickMatrix`. Run `gears --check` to test projection, unprojection and singular matrix rejection. GLU uses the native GL implementation. The softpipe path is described below. Zink and Lavapipe remain pending.
 
 ## QEMU captures
 
 ![gears](https://raw.githubusercontent.com/kyrosystems/KyroOS/dev/docs_assets/gears.png)
 
 ![vkcube](https://raw.githubusercontent.com/kyrosystems/KyroOS/dev/docs_assets/vkcube.png)
+
+## Mesa Gallium softpipe
+
+Run `galliumcheck` after login. A pass exercises a TGSI vertex and fragment shader, interpolates three vertex colors into a 64×64 render target, checks the clear value outside the triangle and reads the pixels back. Run `gears --gallium` to use softpipe for the visible gears. Q or Escape returns to the shell. `gears --gallium --bench` renders 24 frames and reports zero GPU completions for this software path.
+
+The standard ISO includes the Mesa 10.6.9 software driver. KyroOS supplies the immediate-mode frontend, window surface and presentation. For a build from a cached upstream archive, a guest screenshot check, compiler flags and supported interfaces, see the [Gallium port guide](https://github.com/kyrosystems/KyroOS/blob/dev/ports/mesa/README.md).
+
+## Native ATI console acceleration
+
+The kernel drives the 2D command registers on the Radeon RV100 QY (`1002:5159`) and Rage 128 Pro PF (`1002:5046`). With a compatible linear 32-bit boot framebuffer, the engine fills the screen and copies rows in video memory when text scrolls. Firmware supplies the initial display mode. At boot the driver writes two pixels with the fill and copy commands, reads both back, then restores them. A successful probe prints `native 2D fill and copy verified on scanout` on serial.
+
+Run one model with `qemu-system-x86_64 -m 256M -cdrom IMAGE.iso -vga none -device ati-vga,model=rv100 -serial stdio`. Substitute `model=rage128p` for the other chip. Run `python3 tests/test_ati2d.py --iso IMAGE.iso --kvm` to compare cleared and scrolled console regions with the CPU framebuffer in a third VM. Physical boards require separate validation. For RX 480 3D rendering the supported path uses RADV on the host through KyroVK. [Native driver](https://github.com/kyrosystems/KyroOS/blob/dev/src/kernel/ati2d.c) · [QEMU ATI register model](https://github.com/qemu/qemu/blob/master/hw/display/ati.c)
