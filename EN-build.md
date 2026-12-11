@@ -4,7 +4,7 @@
 
 Run from the root of a Linux checkout. Install GNU Make, GCC, x86-64 GNU binutils, NASM, xorriso, Python 3 and QEMU for x86-64 with SDL. The kernel defaults to `x86_64-linux-gnu-gcc`. On an x86-64 host with GCC available as `gcc`, pass `TOOLCHAIN_PREFIX=`. Userspace uses native GCC.
 
-The Bash and Mesa ports use patch, tar, gzip and xz. The first build downloads and checks pinned sources. To build offline, copy the populated source cache to the build host and point `KYRO_DISTFILES` at that directory. The default cache is `~/.cache/kyroos/distfiles`. See the [Bash recipe](https://github.com/kyrosystems/KyroOS/blob/dev/ports/bash/README.md) and [Mesa recipe](https://github.com/kyrosystems/KyroOS/blob/dev/ports/mesa/README.md) for the inputs.
+The Bash, Mesa and text utility ports use the x86-64 GCC and G++ compilers, pkg-config, patch, tar, bzip2, gzip and xz. The first build downloads and checks pinned sources. To build offline, copy the populated source cache to the build host and point `KYRO_DISTFILES` at that directory. The default cache is `~/.cache/kyroos/distfiles`. See the recipes for [Bash](https://github.com/kyrosystems/KyroOS/blob/dev/ports/bash/README.md), [Mesa](https://github.com/kyrosystems/KyroOS/blob/dev/ports/mesa/README.md) and [text utilities](https://github.com/kyrosystems/KyroOS/blob/dev/ports/textutils/README.md) for the inputs.
 
 ```sh
 python3 tools/kpm_repo.py
@@ -19,8 +19,8 @@ The build links the kernel into `build/kernel/kyroos.elf`, places programs in `b
 
 Use `make run-gpu` for [accelerated graphics](https://github.com/kyrosystems/KyroOS/wiki/EN-graphics). The default `make run` builds the host renderer on demand and falls back to CPU rendering when unavailable. Use `make run-cpu` to skip the renderer.
 
-With both source caches populated, run
+With the shared source cache populated, run
 
 ```sh
-KYRO_BASH_OFFLINE=1 MESA_PREPARE_FLAGS=--offline make -j4 KEEP_BUILD=1 all
+KYRO_BASH_OFFLINE=1 MESA_PREPARE_FLAGS=--offline TEXTUTILS_FLAGS=--offline make -j4 KEEP_BUILD=1 all
 ```

@@ -4,7 +4,7 @@
 
 Команды выполняются из корня проекта в Linux. Нужны GNU Make, GCC, GNU binutils для x86-64, NASM, xorriso, Python 3 и QEMU для x86-64 с SDL. По умолчанию ядро собирает `x86_64-linux-gnu-gcc`. На машине x86-64 с обычным GCC передай `TOOLCHAIN_PREFIX=`. Приложения собирает системный GCC.
 
-Для сборки Bash и Mesa нужны patch, tar, gzip и xz. При первой сборке загружаются исходники фиксированных версий с проверкой хешей. Для автономной сборки скопируй заполненный кэш исходников на машину сборки и укажи этот каталог в `KYRO_DISTFILES`. По умолчанию используется `~/.cache/kyroos/distfiles`. Состав кэша указан в рецептах [Bash](https://github.com/kyrosystems/KyroOS/blob/dev/ports/bash/README.md) и [Mesa](https://github.com/kyrosystems/KyroOS/blob/dev/ports/mesa/README.md).
+Для сборки Bash, Mesa и текстовых утилит нужны GCC и G++ для x86-64, pkg-config, patch, tar, bzip2, gzip и xz. При первой сборке загружаются исходники фиксированных версий с проверкой хешей. Для автономной сборки скопируй заполненный кэш исходников на машину сборки и укажи этот каталог в `KYRO_DISTFILES`. По умолчанию используется `~/.cache/kyroos/distfiles`. Состав кэша указан в рецептах [Bash](https://github.com/kyrosystems/KyroOS/blob/dev/ports/bash/README.md), [Mesa](https://github.com/kyrosystems/KyroOS/blob/dev/ports/mesa/README.md) и [текстовых утилит](https://github.com/kyrosystems/KyroOS/blob/dev/ports/textutils/README.md).
 
 ```sh
 python3 tools/kpm_repo.py
@@ -22,5 +22,5 @@ make run
 Команда сборки из заполненного кэша
 
 ```sh
-KYRO_BASH_OFFLINE=1 MESA_PREPARE_FLAGS=--offline make -j4 KEEP_BUILD=1 all
+KYRO_BASH_OFFLINE=1 MESA_PREPARE_FLAGS=--offline TEXTUTILS_FLAGS=--offline make -j4 KEEP_BUILD=1 all
 ```

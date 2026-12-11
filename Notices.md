@@ -4,7 +4,7 @@
 
 [glu.c](https://github.com/kyrosystems/KyroOS/blob/dev/userspace/lib/libgl/glu.c) is derived from `src/libutil/project.c` in the [Mesa GLU 9.0.3 release](https://archive.mesa3d.org/glu/glu-9.0.3.tar.xz). The SHA-256 of the source archive is `bd43fe12f374b1192eb15fe20e45ff456b9bc26ab57f0eee919f96ca0f8a330f`.
 
-The file retains the SGI Free Software License B 2.0 and copyright. KyroOS uses its native calling convention, headers and cosine implementation. GL matrices are converted to single precision when submitted to the native GL implementation. Only GLU projection utilities are included. Mesa Gallium, Zink and Lavapipe are separate porting targets.
+The file retains the SGI Free Software License B 2.0 and copyright. KyroOS uses its native calling convention, headers and cosine implementation. GL matrices are converted to single precision when submitted to the native GL implementation. Only GLU projection utilities are included. Mesa Gallium uses the separate port described below. Zink and Lavapipe remain porting targets.
 
 ## musl Internet address conversions
 
@@ -34,4 +34,8 @@ The bundled Sectigo Public Server Authentication Root E46 is the 574-byte self-s
 
 GNU Bash 5.3.20 and GNU Readline are distributed under GPLv3 or later. The image carries the GNU and musl notices in /etc/bash-licenses. The [build recipe](https://github.com/kyrosystems/KyroOS/blob/dev/ports/bash/README.md) identifies the source archive, official patches, private musl adaptation and scripts used to compile the static executable.
 
-Mesa 10.6.9 Gallium softpipe uses the upstream Mesa licenses and selected components from musl 1.2.5. The [Mesa recipe](https://github.com/kyrosystems/KyroOS/blob/dev/ports/mesa/README.md) lists the exact archives, hashes and target changes. The image includes the notices in /etc/mesa-licenses.
+Mesa 10.6.9 Gallium softpipe, the OpenGL state tracker, the GLSL compiler and OSMesa use the upstream Mesa licenses. Programs link the shared KyroOS port of musl 1.2.5 statically. The [Mesa recipe](https://github.com/kyrosystems/KyroOS/blob/dev/ports/mesa/README.md) lists the exact archives, hashes and target changes. The image includes the notices in /etc/mesa-licenses.
+
+## BusyBox text utilities
+
+The image includes BusyBox 1.37.0 `awk`, `od`, `sed` and `tr` under GPL version 2. Component-specific attributions and the upstream license are included in `/etc/textutils-licenses`. The binaries use the native musl runtime. [Source archive, configuration and reproducible build](https://github.com/kyrosystems/KyroOS/blob/dev/ports/textutils/README.md)

@@ -10,7 +10,32 @@ bash -c 'declare -A city=([kyiv]=UA); printf "%s\n" "${city[kyiv]}"'
 bash /etc/flowcheck.sh
 ```
 
-Bash runs static x86-64 code with its own musl runtime. The guest regression suite checks indexed and associative arrays, Bash regex captures, extended pattern matching, pipelines, external commands, exit status, globbing and file redirection. The upstream `casemod` and `posixpat` suites are run against their reference outputs. Bash supports both `<(command)` and `>(command)` via /dev/fd. Type `bash` to open an interactive GNU Readline prompt. Job control and asynchronous trap delivery require more kernel support. The [build and test recipe](https://github.com/kyrosystems/KyroOS/blob/dev/ports/bash/README.md) lists the supported configuration.
+Bash runs static x86-64 code with its own musl runtime. The guest regression suite checks indexed and associative arrays, Bash regex captures, extended pattern matching, pipelines, external commands, exit status, globbing and file redirection. The [GNU regression runner](https://github.com/kyrosystems/KyroOS/blob/dev/tests/test_bash_upstream.py) compares the complete output of upstream scripts with the corresponding reference for patch level 20. Bash supports both `<(command)` and `>(command)` via /dev/fd. Type `bash` to open an interactive GNU Readline prompt. The [build and test recipe](https://github.com/kyrosystems/KyroOS/blob/dev/ports/bash/README.md) lists the supported configuration.
+
+## Controlling jobs
+
+Run `bash` at the login prompt and start a command. Press Ctrl-Z to stop its foreground process group. Use `jobs` to see the job number and status, `bg %1` to continue job 1 in the background and `fg %1` to return it to the terminal. Ctrl-C interrupts the foreground group. To observe an asynchronous signal from another process, run this Bash script.
+
+```bash
+trap 'echo USR1' USR1
+parent=$$
+( kill -USR1 "$parent" ) &
+wait "$!" || :
+```
+
+## Bash network redirections
+
+With a line-oriented TCP echo service listening on port 7000 in the guest, run the following in Bash.
+
+```bash
+exec {fd}<>/dev/tcp/localhost/7000
+printf 'ping\n' >&"$fd"
+IFS= read -r -u "$fd" reply
+printf '%s\n' "$reply"
+exec {fd}>&-
+```
+
+Use `/dev/udp/HOST/PORT` for UDP. Bash accepts IPv4 addresses for both protocols and IPv6 addresses such as `/dev/udp/::1/7000` for UDP. You can also use host aliases from `/etc/hosts`, DNS names with IPv4 A records and service names from `/etc/services`. UDP delivers datagrams, so a short socket read can discard the rest of a datagram. Opening a UDP descriptor does not confirm that a peer is listening. A TCP redirection opens a plaintext stream. For HTTPS use a client that performs TLS verification.
 
 ## KyroOS sh
 

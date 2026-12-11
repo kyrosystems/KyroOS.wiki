@@ -17,7 +17,7 @@ make -j4 all
 make run-gpu
 ```
 
-Use `make run` for automatic CPU fallback on renderer startup failure, `make run-gpu` to require a working Vulkan device, and `make run-cpu` to skip the host renderer. All three try KVM first and TCG second. KVM accelerates the virtual CPU. GPU rendering requires the separate KyroVK process. A standalone ISO in an ordinary VM keeps the CPU path.
+Use `make run` for automatic CPU fallback on renderer startup failure, `make run-gpu` to require a working Vulkan device, and `make run-cpu` to skip the host renderer. All three try KVM first and TCG second. KVM accelerates the virtual CPU. The Vulkan path uses a separate KyroVK process. The native VirGL path below runs with a standalone ISO and a 3D-capable virtual GPU.
 
 Sign in as `user` and run each program in turn.
 
@@ -33,6 +33,30 @@ game
 ```
 
 The GPU Model line identifies the virtual display adapter. Look for `KyroVK host Vulkan` and the physical device name on the Renderer line. Check for `gpu_frames=240` after the long run. Each increment confirms Vulkan completion and pixel readback. Zero means CPU rendering. Space switches between solid and wireframe modes in `vkcube`. In `game` use WASD and Q to quit.
+
+## Run gears with the native virtio-gpu driver
+
+A Linux QEMU build with OpenGL and virglrenderer can expose the standard PCI device `virtio-vga-gl`. KyroOS discovers its modern PCI capabilities, negotiates VirGL capset 1 and submits commands through the split control queue. A DRM render node with a working EGL driver supplies the host GPU. Check the node permissions and device vendor on the host.
+
+```sh
+ls -l /dev/dri/renderD*
+cat /sys/class/drm/renderD128/device/vendor /sys/class/drm/renderD128/device/device
+qemu-system-x86_64 -device virtio-vga-gl,help
+qemu-system-x86_64 -machine accel=kvm:tcg -m 512M -cdrom KyroOS.iso \
+  -vga none -device virtio-vga-gl -display sdl,gl=on -serial stdio
+```
+
+Replace `KyroOS.iso` with the built image. The driver first draws a green triangle on a red 64×64 target, reads the pixels back, checks depth ordering and tests the gradient shader. A successful boot prints `triangle readback` and `depth and gradient readback PASS` on the serial console. In the guest run `gpuinfo` and look for `VirGL (virtio-gpu PCI) / host OpenGL`. Run `gears --bench` for 24 frames or `gears` to watch the animation. The `gpu_frames` count records completed frames after GPU readback. KyroVK's Vulkan bridge takes priority when connected.
+
+The native driver implements the KyroOS frame API for color and depth-tested triangles, lines, alpha-blended points and gradients. It keeps host vertex, color and depth resources across frames and recreates them when dimensions change. The guest still constructs geometry, transfers vertices, reads BGRA pixels into guest RAM and presents them through the current display surface. Raw framebuffer writes use the software path. This driver does not export a general-purpose DRM or Vulkan userspace ABI.
+
+For a reproducible headless run, point the test at a DRM render node. It checks QEMU's open device, pixel readback, retained and discarded swap behavior, GPU frame counts and the three moving gears in captured display images.
+
+```sh
+python3 tests/test_virtio_gpu.py --kvm --iso KyroOS.iso --rendernode /dev/dri/renderD128
+```
+
+Drop `--kvm` to use QEMU's CPU emulator. A basic `virtio-vga` device has no VirGL 3D feature. If the driver cannot negotiate 3D or verify pixels, check QEMU's EGL messages, device model and the permissions on the selected render node. [VirtIO GPU device specification](https://docs.oasis-open.org/virtio/virtio/v1.3/os/virtio-v1.3-os.html) · [VirGL protocol definitions](https://gitlab.freedesktop.org/virgl/virglrenderer/-/blob/virglrenderer-1.3.0/src/virgl_protocol.h)
 
 ## Frame presentation
 
@@ -91,10 +115,14 @@ The median guest FPS fell from 258.06 to 247.42 in this sample. Other guest test
 
 Run `galliumcheck` after login. A pass exercises a TGSI vertex and fragment shader, interpolates three vertex colors into a 64×64 render target, checks the clear value outside the triangle and reads the pixels back. Run `gears --gallium` to use softpipe for the visible gears. Q or Escape returns to the shell. `gears --gallium --bench` renders 24 frames and reports zero GPU completions for this software path.
 
-The standard ISO includes the Mesa 10.6.9 software driver. KyroOS supplies the immediate-mode frontend, window surface and presentation. For a build from a cached upstream archive, a guest screenshot check, compiler flags and supported interfaces, see the [Gallium port guide](https://github.com/kyrosystems/KyroOS/blob/dev/ports/mesa/README.md).
+The standard ISO includes the Mesa 10.6.9 GL dispatcher, GLSL compiler, Gallium state tracker, softpipe and OSMesa. The context reports OpenGL 3.0. Run `gears --gallium --check-gl` to compile GLSL 1.20, draw a triangle and check pixel values offscreen. KyroOS supplies the surface and presentation. For a build from a cached upstream archive, a guest screenshot check, compiler flags and supported interfaces, see the [Gallium port guide](https://github.com/kyrosystems/KyroOS/blob/dev/ports/mesa/README.md).
 
 ## Native ATI console acceleration
 
 The kernel drives the 2D command registers on the Radeon RV100 QY (`1002:5159`) and Rage 128 Pro PF (`1002:5046`). With a compatible linear 32-bit boot framebuffer, the engine fills the screen and copies rows in video memory when text scrolls. Firmware supplies the initial display mode. At boot the driver writes two pixels with the fill and copy commands, reads both back, then restores them. A successful probe prints `native 2D fill and copy verified on scanout` on serial.
 
 Run one model with `qemu-system-x86_64 -m 256M -cdrom IMAGE.iso -vga none -device ati-vga,model=rv100 -serial stdio`. Substitute `model=rage128p` for the other chip. Run `python3 tests/test_ati2d.py --iso IMAGE.iso --kvm` to compare cleared and scrolled console regions with the CPU framebuffer in a third VM. Physical boards require separate validation. For RX 480 3D rendering the supported path uses RADV on the host through KyroVK. [Native driver](https://github.com/kyrosystems/KyroOS/blob/dev/src/kernel/ati2d.c) · [QEMU ATI register model](https://github.com/qemu/qemu/blob/master/hw/display/ati.c)
+
+## Fullscreen presentation
+
+The default `gears` clears the whole framebuffer each frame. It opts into `gfx_discard_after_swap(true)`, allowing completed Vulkan pixels to go directly to the mapped display. At 1280×800 and four bytes per pixel this skips one 4,096,000-byte copy per completed fullscreen GPU frame. Applications that update only part of the previous image retain the default swap behaviour. Window surfaces still go through their compositor. Run `gpuinfo --check-swap` in the guest to check retained pixels, direct presentation and a raw-buffer write that switches rendering to the CPU.
